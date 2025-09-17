@@ -9,7 +9,7 @@ async function bootstrap() {
     .setTitle('Eagle Resource Planner')
     .setDescription('Eagle Resource Planner')
     .setVersion('1.0')
-    .addTag('resource planner')
+    .addTag('Enterprise resource planner')
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, documentFactory);

@@ -2,8 +2,8 @@ import { Injectable, NotFoundException, ConflictException, InternalServerErrorEx
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Staff } from './entities/staff.entity';
-import { CreateContactInfoDto, CreateStaffDto } from './dto/create-staff.dto';
-import { UpdateStaffDto } from './dto/update-staff.dto';
+import { CreateContactInfoDto, CreateEducationBackgroundDto, CreateEmergencyContactDto, CreateEmploymentHistoryDto, CreateMedicalInfoDto, CreateNextOfKinDto, CreatePaymentHistoryDto, CreateStaffDto } from './dto/create-staff.dto';
+import { UpdateContactInfoDto, UpdateEducationBackgroundDto, UpdateEmergencyContactDto, UpdateEmploymentHistoryDto, UpdateMedicalInfoDto, UpdateNextOfKinDto, UpdatePaymentHistoryDto, UpdateStaffDto } from './dto/update-staff.dto';
 import { ContactInfo } from './entities/contact-info.entity';
 import { plainToClass } from 'class-transformer';
 import { PaymentHistory } from './entities/payment-history.entity';
@@ -23,15 +23,15 @@ export class StaffService {
     @InjectRepository(EducationBackground)
     private educationBackgroundRepository: Repository<EducationBackground>,
     @InjectRepository(EmergencyContact)
-    private emergencyContact: Repository<EmergencyContact>,
+    private emergencyContactRepository: Repository<EmergencyContact>,
     @InjectRepository(EmploymentHistory)
-    private employmentHistory: Repository<EmploymentHistory>,
+    private employmentHistoryRepository: Repository<EmploymentHistory>,
     @InjectRepository(MedicalInfo)
-    private medicalInfo: Repository<MedicalInfo>,
+    private medicalInfoRepository: Repository<MedicalInfo>,
     @InjectRepository(NextOfKin)
-    private nextOfKin: Repository<NextOfKin>,
+    private nextOfKinRepository: Repository<NextOfKin>,
     @InjectRepository(PaymentHistory)
-    private paymentHistory: Repository<PaymentHistory>
+    private paymentHistoryRepository: Repository<PaymentHistory>
   ) {}
 
 
@@ -188,7 +188,7 @@ export class StaffService {
     }
   }
 
-  /**async updateContactInfo(id: string, updateContactInfoDto: UpdateContactInfoDto): Promise<ContactInfo> {
+  async updateContactInfo(id: string, updateContactInfoDto: UpdateContactInfoDto): Promise<ContactInfo> {
     try {
       const contact = await this.contactInfoRepository.findOne({ where: { contact_id: id } });
       if (!contact) {
@@ -200,7 +200,7 @@ export class StaffService {
       if (error instanceof NotFoundException) { throw error; }
       throw new InternalServerErrorException('Failed to update contact information.');
     }
-  }**/
+  }
 
   async deleteContactInfo(id: string): Promise<void> {
     try {
@@ -213,4 +213,226 @@ export class StaffService {
       throw new InternalServerErrorException('Failed to delete contact information.');
     }
   }
+
+  async addEducationBackground(staffId: string, createEducationBackgroundDto: CreateEducationBackgroundDto): Promise<EducationBackground> {
+    try {
+      const staff = await this.findStaffById(staffId);
+      const newEducation = this.educationBackgroundRepository.create({ ...createEducationBackgroundDto, staff });
+      return await this.educationBackgroundRepository.save(newEducation);
+    } catch (error) {
+      if (error instanceof NotFoundException) { throw error; }
+      throw new InternalServerErrorException('Failed to add education record.');
+    }
+  }
+  
+  async updateEducationBackground(id: string, updateEducationBackgroundDto: UpdateEducationBackgroundDto): Promise<EducationBackground> {
+    try {
+      const education = await this.educationBackgroundRepository.findOne({ where: { education_id: id } });
+      if (!education) {
+        throw new NotFoundException(`Education record with ID "${id}" not found.`);
+      }
+      const updatedEducation = this.educationBackgroundRepository.merge(education, updateEducationBackgroundDto);
+      return await this.educationBackgroundRepository.save(updatedEducation);
+    } catch (error) {
+      if (error instanceof NotFoundException) { throw error; }
+      throw new InternalServerErrorException('Failed to update education record.');
+    }
+  }
+  
+  async deleteEducationBackground(id: string): Promise<void> {
+    try {
+      const result = await this.educationBackgroundRepository.delete(id);
+      if (result.affected === 0) {
+        throw new NotFoundException(`Education record with ID "${id}" not found.`);
+      }
+    } catch (error) {
+      if (error instanceof NotFoundException) { throw error; }
+      throw new InternalServerErrorException('Failed to delete education record.');
+    }
+  }
+
+  async addEmergencyContact(staffId: string, createEmergencyContactDto: CreateEmergencyContactDto): Promise<EmergencyContact> {
+  try {
+    const staff = await this.findStaffById(staffId);
+    const newContact = this.emergencyContactRepository.create({ ...createEmergencyContactDto, staff });
+    return await this.emergencyContactRepository.save(newContact);
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to add emergency contact.');
+  }
+}
+
+async updateEmergencyContact(id: string, updateEmergencyContactDto: UpdateEmergencyContactDto): Promise<EmergencyContact> {
+  try {
+    const contact = await this.emergencyContactRepository.findOne({ where: { emergency_contact_id: id } });
+    if (!contact) {
+      throw new NotFoundException(`Emergency contact with ID "${id}" not found.`);
+    }
+    const updatedContact = this.emergencyContactRepository.merge(contact, updateEmergencyContactDto);
+    return await this.emergencyContactRepository.save(updatedContact);
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to update emergency contact.');
+  }
+}
+
+async deleteEmergencyContact(id: string): Promise<void> {
+  try {
+    const result = await this.emergencyContactRepository.delete(id);
+    if (result.affected === 0) {
+      throw new NotFoundException(`Emergency contact with ID "${id}" not found.`);
+    }
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to delete emergency contact.');
+  }
+}
+
+async addEmploymentHistory(staffId: string, createEmploymentHistoryDto: CreateEmploymentHistoryDto): Promise<EmploymentHistory> {
+  try {
+    const staff = await this.findStaffById(staffId);
+    const newHistory = this.employmentHistoryRepository.create({ ...createEmploymentHistoryDto, staff });
+    return await this.employmentHistoryRepository.save(newHistory);
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to add employment history.');
+  }
+}
+
+async updateEmploymentHistory(id: string, updateEmploymentHistoryDto: UpdateEmploymentHistoryDto): Promise<EmploymentHistory> {
+  try {
+    const history = await this.employmentHistoryRepository.findOne({ where: { employment_history_id: id } });
+    if (!history) {
+      throw new NotFoundException(`Employment history with ID "${id}" not found.`);
+    }
+    const updatedHistory = this.employmentHistoryRepository.merge(history, updateEmploymentHistoryDto);
+    return await this.employmentHistoryRepository.save(updatedHistory);
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to update employment history.');
+  }
+}
+
+async deleteEmploymentHistory(id: string): Promise<void> {
+  try {
+    const result = await this.employmentHistoryRepository.delete(id);
+    if (result.affected === 0) {
+      throw new NotFoundException(`Employment history with ID "${id}" not found.`);
+    }
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to delete employment history.');
+  }
+}
+
+async addMedicalInfo(staffId: string, createMedicalInfoDto: CreateMedicalInfoDto): Promise<MedicalInfo> {
+  try {
+    const staff = await this.findStaffById(staffId);
+    const newMedicalInfo = this.medicalInfoRepository.create({ ...createMedicalInfoDto, staff });
+    return await this.medicalInfoRepository.save(newMedicalInfo);
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to add medical information.');
+  }
+}
+
+async updateMedicalInfo(id: string, updateMedicalInfoDto: UpdateMedicalInfoDto): Promise<MedicalInfo> {
+  try {
+    const medical = await this.medicalInfoRepository.findOne({ where: { medical_id: id } });
+    if (!medical) {
+      throw new NotFoundException(`Medical info with ID "${id}" not found.`);
+    }
+    const updatedMedical = this.medicalInfoRepository.merge(medical, updateMedicalInfoDto);
+    return await this.medicalInfoRepository.save(updatedMedical);
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to update medical information.');
+  }
+}
+
+async deleteMedicalInfo(id: string): Promise<void> {
+  try {
+    const result = await this.medicalInfoRepository.delete(id);
+    if (result.affected === 0) {
+      throw new NotFoundException(`Medical info with ID "${id}" not found.`);
+    }
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to delete medical information.');
+  }
+}
+
+async addNextOfKin(staffId: string, createNextOfKinDto: CreateNextOfKinDto): Promise<NextOfKin> {
+  try {
+    const staff = await this.findStaffById(staffId);
+    const newKin = this.nextOfKinRepository.create({ ...createNextOfKinDto, staff });
+    return await this.nextOfKinRepository.save(newKin);
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to add next of kin record.');
+  }
+}
+
+async updateNextOfKin(id: string, updateNextOfKinDto: UpdateNextOfKinDto): Promise<NextOfKin> {
+  try {
+    const kin = await this.nextOfKinRepository.findOne({ where: { nok_id: id } });
+    if (!kin) {
+      throw new NotFoundException(`Next of kin record with ID "${id}" not found.`);
+    }
+    const updatedKin = this.nextOfKinRepository.merge(kin, updateNextOfKinDto);
+    return await this.nextOfKinRepository.save(updatedKin);
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to update next of kin record.');
+  }
+}
+
+async deleteNextOfKin(id: string): Promise<void> {
+  try {
+    const result = await this.nextOfKinRepository.delete(id);
+    if (result.affected === 0) {
+      throw new NotFoundException(`Next of kin record with ID "${id}" not found.`);
+    }
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to delete next of kin record.');
+  }
+}
+
+async addPaymentHistory(staffId: string, createPaymentHistoryDto: CreatePaymentHistoryDto): Promise<PaymentHistory> {
+  try {
+    const staff = await this.findStaffById(staffId);
+    const newPayment = this.paymentHistoryRepository.create({ ...createPaymentHistoryDto, staff });
+    return await this.paymentHistoryRepository.save(newPayment);
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to add payment history record.');
+  }
+}
+
+async updatePaymentHistory(id: string, updatePaymentHistoryDto: UpdatePaymentHistoryDto): Promise<PaymentHistory> {
+  try {
+    const payment = await this.paymentHistoryRepository.findOne({ where: { payment_id: id } });
+    if (!payment) {
+      throw new NotFoundException(`Payment history record with ID "${id}" not found.`);
+    }
+    const updatedPayment = this.paymentHistoryRepository.merge(payment, updatePaymentHistoryDto);
+    return await this.paymentHistoryRepository.save(updatedPayment);
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to update payment history record.');
+  }
+}
+
+async deletePaymentHistory(id: string): Promise<void> {
+  try {
+    const result = await this.paymentHistoryRepository.delete(id);
+    if (result.affected === 0) {
+      throw new NotFoundException(`Payment history record with ID "${id}" not found.`);
+    }
+  } catch (error) {
+    if (error instanceof NotFoundException) { throw error; }
+    throw new InternalServerErrorException('Failed to delete payment history record.');
+  }
+}
 }
